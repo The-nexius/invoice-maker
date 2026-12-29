@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Maker — Clearline Studio</title>
+<meta name="description" content="Unlimited invoices and estimates. No account. Your data never leaves your device.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5132">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Invoice Maker <span>by Clearline Studio</span></div>
+  <nav>
+    <button data-nav="docs" class="navbtn active">Documents</button>
+    <button data-nav="library" class="navbtn">Clients &amp; Items</button>
+    <button data-nav="settings" class="navbtn">Settings</button>
+    <button id="proBadge" class="pro-badge" title="Pro status">Free · 3 invoices included</button>
+  </nav>
+</header>
+
+<section class="lp">
+  <p class="lp-lead">Free invoice maker for freelancers, contractors &amp; solo operators.</p>
+  <p class="lp-sub">Build a clean, professional invoice in about a minute — no account, no sign-up, and your invoices never leave your device. Your first 3 invoices are free. Unlimited is $4.99/mo or $39 once.</p>
+</section>
+<main>
+  <!-- DOCUMENTS LIST -->
+  <section id="view-docs">
+    <div class="row spread">
+      <h1>Documents</h1>
+      <div>
+        <button id="newInvoice" class="primary">+ New invoice</button>
+        <button id="newEstimate">+ New estimate</button>
+      </div>
+    </div>
+    <div class="row filters">
+      <label>Status
+        <select id="filterStatus">
+          <option value="">All</option><option value="unpaid">Unpaid</option>
+          <option value="paid">Paid</option><option value="draft">Draft</option>
+        </select>
+      </label>
+      <label>Type
+        <select id="filterType">
+          <option value="">All</option><option value="invoice">Invoices</option>
+          <option value="estimate">Estimates</option>
+        </select>
+      </label>
+    </div>
+    <div id="docList" class="doclist"></div>
+    <p id="docEmpty" class="muted">No documents yet. Your first 3 invoices are free — no account, nothing to sign up for.</p>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="view-editor" class="hidden">
+    <div class="row spread">
+      <h1 id="editorTitle">New invoice</h1>
+      <div>
+        <button id="editorBack">← Documents</button>
+        <button id="saveDoc" class="primary">Save</button>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <label>Client
+          <input id="fClient" list="clientList" placeholder="Start typing to reuse a client" autocomplete="off">
+          <datalist id="clientList"></datalist>
+        </label>
+        <label>Client email <input id="fClientEmail" type="email" autocomplete="off"></label>
+        <label>Client address <textarea id="fClientAddr" rows="2"></textarea></label>
+        <div class="row">
+          <label>Number <input id="fNumber"></label>
+          <label>Issue date <input id="fIssue" type="date"></label>
+          <label>Due date <input id="fDue" type="date"></label>
+        </div>
+        <label>Status
+          <select id="fStatus"><option value="unpaid">Unpaid</option><option value="paid">Paid</option><option value="draft">Draft</option></select>
+        </label>
+      </div>
+      <div class="card">
+        <h2>Items</h2>
+        <div id="itemRows"></div>
+        <button id="addItem">+ Add item</button>
+        <datalist id="itemList"></datalist>
+        <hr>
+        <div class="row">
+          <label>Discount
+            <span class="inline"><input id="fDiscVal" inputmode="decimal" placeholder="0">
+            <select id="fDiscType"><option value="pct">%</option><option value="flat">$</option></select></span>
+          </label>
+          <label>Tax
+            <span class="inline"><input id="fTaxVal" inputmode="decimal" placeholder="0">
+            <select id="fTaxType"><option value="pct">%</option><option value="flat">$</option></select></span>
+          </label>
+          <label>Deposit paid ($) <input id="fDeposit" inputmode="decimal" placeholder="0.00"></label>
+        </div>
+        <label>Notes <textarea id="fNotes" rows="2" placeholder="Payment terms, thank-you note…"></textarea></label>
+        <div id="totalsBox" class="totals"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREVIEW -->
+  <section id="view-preview" class="hidden">
+    <div class="row spread noprint">
+      <h1>Preview</h1>
+      <div>
+        <button id="previewBack">← Documents</button>
+        <label>Template
+          <select id="tplPick"><option value="classic">Classic</option><option value="modern">Modern</option><option value="minimal">Minimal</option></select>
+        </label>
+        <button id="printDoc">Print</button>
+        <button id="pdfDoc" class="primary">Download PDF</button>
+      </div>
+    </div>
+    <div id="paperWrap"><div id="paper"></div></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section id="view-library" class="hidden">
+    <h1>Clients &amp; Items</h1>
+    <div class="grid">
+      <div class="card"><h2>Clients</h2><div id="clientLib"></div></div>
+      <div class="card"><h2>Items</h2><div id="itemLib"></div></div>
+    </div>
+    <p class="muted">Saved automatically when you use a client or item on a document. Everything lives only on this device.</p>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="hidden">
+    <h1>Settings</h1>
+    <div class="grid">
+      <div class="card">
+        <h2>Your business</h2>
+        <label>Business name <input id="sBizName"></label>
+        <label>Email <input id="sBizEmail" type="email"></label>
+        <label>Phone <input id="sBizPhone"></label>
+        <label>Address <textarea id="sBizAddr" rows="2"></textarea></label>
+        <label>Logo <input id="sLogo" type="file" accept="image/*"></label>
+        <div id="logoPrev"></div>
+        <button id="saveBiz" class="primary">Save business details</button>
+      </div>
+      <div class="card">
+        <h2>Numbering &amp; defaults</h2>
+        <label>Invoice prefix <input id="sInvPrefix"></label>
+        <label>Next invoice number <input id="sInvNext" type="number" min="1"></label>
+        <label>Estimate prefix <input id="sEstPrefix"></label>
+        <label>Next estimate number <input id="sEstNext" type="number" min="1"></label>
+        <label>Default tax % <input id="sTax" inputmode="decimal"></label>
+        <label>Default template
+          <select id="sTpl"><option value="classic">Classic</option><option value="modern">Modern</option><option value="minimal">Minimal</option></select>
+        </label>
+        <button id="saveNum" class="primary">Save numbering</button>
+      </div>
+      <div class="card">
+        <h2>Pro — unlimited invoices</h2>
+        <p id="proState" class="muted"></p>
+        <p>Invoice Simple charges $21.99/mo for unlimited. Ours is <strong>$4.99/mo or $39 once</strong> — and your data never leaves this device either way.</p>
+        <div class="row">
+          <button id="buyMonthly" class="primary">Go Pro — $4.99/mo</button>
+          <button id="buyOnce" class="primary">Go Pro — $39 once</button>
+        </div>
+        <label>Have an unlock code? <span class="inline"><input id="unlockCode" placeholder="CSIM-XXXX-XXXX"><button id="applyCode">Apply</button></span></label>
+        <p id="unlockMsg" class="muted"></p>
+      </div>
+      <div class="card">
+        <h2>Your data</h2>
+        <p class="muted">Everything is stored only in this browser, on this device. Export a backup before switching devices or clearing browser data.</p>
+        <div class="row">
+          <button id="exportBtn">Export backup (JSON)</button>
+          <label class="filebtn">Import backup <input id="importFile" type="file" accept="application/json" hidden></label>
+        </div>
+        <p id="dataMsg" class="muted"></p>
+        <hr>
+        <p class="muted" id="eventStats"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- UNLOCK MODAL -->
+<div id="unlockModal" class="modal hidden">
+  <div class="modal-card">
+    <h2>That's your 3 free invoices</h2>
+    <p>Estimates stay free. Pro makes invoices unlimited — $4.99/mo or $39 once — and your data stays on your device, same as now.</p>
+    <div class="row">
+      <button id="mBuyMonthly" class="primary">Go Pro — $4.99/mo</button>
+      <button id="mBuyOnce" class="primary">Go Pro — $39 once</button>
+    </div>
+    <label>Have an unlock code? <span class="inline"><input id="mUnlockCode" placeholder="CSIM-XXXX-XXXX"><button id="mApplyCode">Apply</button></span></label>
+    <p id="mUnlockMsg" class="muted"></p>
+    <button id="mClose">Not now</button>
+  </div>
+</div>
+
+<script src="vendor/jspdf.umd.min.js"></script>
+<script src="totals.js"></script>
+<script src="app.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
