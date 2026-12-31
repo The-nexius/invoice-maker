@@ -78,7 +78,7 @@ document.querySelectorAll(".navbtn").forEach(function (b) {
 function updateProBadge() {
   var left = Math.max(0, FREE_INVOICE_LIMIT - S.license.invoicesCreated);
   $("proBadge").textContent = S.license.pro
-    ? "Pro · unlimited" : "Free · " + left + " of " + FREE_INVOICE_LIMIT + " invoices left";
+    ? "Pro · unlimited" : "Free · unlimited";
 }
 $("proBadge").addEventListener("click", function () { show("settings"); });
 
@@ -131,7 +131,7 @@ function nextNumber(type) {
   if (type === "estimate") return S.settings.estPrefix + String(S.settings.estNext++).padStart(4, "0");
   return S.settings.invPrefix + String(S.settings.invNext++).padStart(4, "0");
 }
-function canCreateInvoice() { return S.license.pro || S.license.invoicesCreated < FREE_INVOICE_LIMIT; }
+function canCreateInvoice() { return true; } /* cap lifted Dec 31, 2026, on Charbel's ruling: free tier is unlimited; Pro is the branding-removal tier */
 $("newInvoice").addEventListener("click", function () {
   if (!canCreateInvoice()) { openUnlock(); return; }
   openEditor(null, "invoice");
@@ -421,7 +421,7 @@ function renderSettings() {
   $("sTpl").value = S.settings.template;
   $("proState").textContent = S.license.pro
     ? "Pro is active on this device. Unlimited invoices."
-    : "Free plan: " + S.license.invoicesCreated + " of " + FREE_INVOICE_LIMIT + " free invoices used. Estimates are always free.";
+    : "Free plan: unlimited invoices. Estimates are always free.";
   $("eventStats").textContent = "This device: " + S.events.visits + " visits · " +
     S.events.invoicesCreated + " invoices · " + S.events.estimatesCreated + " estimates · " +
     S.events.pdfDownloads + " PDF downloads · " + S.events.unlockClicks + " Pro clicks.";

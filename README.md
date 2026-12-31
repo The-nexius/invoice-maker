@@ -21,7 +21,7 @@ There is no account, no sign-up, and no server copy of anything you type. Export
 
 ## Pricing
 
-Your first 3 invoices are free, total. Pro — unlimited invoices — is $4.99/month or $39 one-time, through the live app. No account either way.
+Invoices are free and unlimited. Pro — $4.99/month or $39 one-time, through the live app — removes the Clearline Studio line from your PDFs and printouts. No account either way.
 
 ## Running it yourself
 
