@@ -302,7 +302,34 @@ function renderPreview(d) {
 }
 $("tplPick").addEventListener("change", function () { if (currentDoc) { currentDoc.template = $("tplPick").value; renderPreview(currentDoc); } });
 $("previewBack").addEventListener("click", function () { show("docs"); });
-$("printDoc").addEventListener("click", function () { window.print(); });
+$("printDoc").addEventListener("click", function () { window.print(); showCapture(); });
+var captureShown = false;
+function showCapture() {
+  if (captureShown) return; captureShown = true;
+  var c = $("captureCard"); if (c) c.classList.remove("hidden");
+}
+$("captureClose").addEventListener("click", function () { $("captureCard").classList.add("hidden"); });
+$("emailDoc").addEventListener("click", function () {
+  if (!currentDoc) return;
+  var d = currentDoc, r = T.compute(d), b = S.business;
+  function mc(c) { return "$" + (c / 100).toFixed(2); }
+  var lines = [];
+  lines.push((d.type === "estimate" ? "ESTIMATE " : "INVOICE ") + d.number);
+  lines.push("From: " + (b.name || "Your business"));
+  if (d.client) lines.push("For: " + d.client);
+  lines.push("");
+  r.lines.forEach(function (l) { lines.push(l.description + ": " + l.qty + " x " + mc(l.rateCents) + " = " + mc(l.amountCents)); });
+  lines.push("");
+  lines.push("Subtotal: " + mc(r.subtotalCents));
+  if (r.discountCents) lines.push("Discount: -" + mc(r.discountCents));
+  if (r.taxCents) lines.push("Tax: " + mc(r.taxCents));
+  lines.push("Total: " + mc(r.totalCents));
+  if (r.depositCents) lines.push("Deposit: " + mc(r.depositCents));
+  if (d.notes) lines.push("", "Notes: " + d.notes);
+  lines.push("", "Made with the free Estimate & Invoice Maker: https://contextone.space/invoice-maker/");
+  var to = d.clientEmail ? encodeURIComponent(d.clientEmail) : "";
+  window.location.href = "mailto:" + to + "?subject=" + encodeURIComponent((d.type === "estimate" ? "Estimate " : "Invoice ") + d.number + (b.name ? " from " + b.name : "")) + "&body=" + encodeURIComponent(lines.join("\n"));
+});
 $("pdfDoc").addEventListener("click", function () {
   if (!currentDoc) return;
   if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -312,7 +339,7 @@ $("pdfDoc").addEventListener("click", function () {
     return;
   }
   S.events.pdfDownloads++; save();
-  downloadPDF(currentDoc);
+  downloadPDF(currentDoc); showCapture();
 });
 var JSPDF_FALLBACK = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
 var jspdfLoading = false;
