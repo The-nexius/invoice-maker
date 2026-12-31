@@ -100,6 +100,7 @@ function renderDocs() {
       '<div><button data-act="preview" data-id="' + d.id + '">Preview</button> ' +
       '<button data-act="edit" data-id="' + d.id + '">Edit</button> ' +
       '<button data-act="paid" data-id="' + d.id + '">' + (d.status === "paid" ? "Mark unpaid" : "Mark paid") + '</button> ' +
+      (d.type === "estimate" ? '<button data-act="convert" data-id="' + d.id + '">Convert to invoice</button> ' : '') +
       '<button data-act="dup" data-id="' + d.id + '">Duplicate</button> ' +
       '<button data-act="del" data-id="' + d.id + '">Delete</button></div></div>';
   }).join("");
@@ -111,6 +112,13 @@ $("docList").addEventListener("click", function (e) {
   if (b.dataset.act === "preview") { currentDoc = d; renderPreview(d); show("preview"); }
   if (b.dataset.act === "paid") { d.status = d.status === "paid" ? "unpaid" : "paid"; d.updatedAt = Date.now(); save(); renderDocs(); }
   if (b.dataset.act === "del") { if (confirm("Delete " + d.number + "?")) { S.docs = S.docs.filter(function (x) { return x.id !== d.id; }); save(); renderDocs(); } }
+  if (b.dataset.act === "convert") {
+    if (!canCreateInvoice()) { openUnlock(); return; }
+    var cv = JSON.parse(JSON.stringify(d)); cv.id = uid(); cv.type = "invoice";
+    cv.number = nextNumber("invoice"); cv.status = "unpaid"; cv.updatedAt = Date.now();
+    S.docs.push(cv); S.license.invoicesCreated++; S.events.invoicesCreated++;
+    save(); renderDocs();
+  }
   if (b.dataset.act === "dup") {
     var c = JSON.parse(JSON.stringify(d)); c.id = uid(); c.status = "draft";
     c.number = nextNumber(c.type); c.updatedAt = Date.now(); S.docs.push(c); save(); renderDocs();
